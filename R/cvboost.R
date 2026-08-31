@@ -75,13 +75,13 @@ cvboost = function(x,
                     max_depth = sample(c(3:20), 1),
                     gamma = runif(1, 0.0, 0.2),
                     min_child_weight = sample(1:20, 1),
-                    max_delta_step = sample(1:10, 1))
+                    max_delta_step = sample(1:10, 1),
+                    nthread = nthread)
 
       seed_number = sample.int(100000, 1)[[1]]
       set.seed(seed_number)
       xgb_cv_args = list(data = dtrain,
-                         param = param,
-                         missing = NA,
+                         params = param,
                          nfold = k_folds,
                          prediction = TRUE,
                          early_stopping_rounds = early_stopping_rounds,
@@ -89,7 +89,6 @@ cvboost = function(x,
                          nrounds = ntrees_max,
                          print_every_n = print_every_n,
                          verbose = verbose,
-                         nthread = nthread,
                          callbacks = list(xgboost::xgb.cb.cv.predict(save_models = TRUE)))
 
       xgb_cvfit <- do.call(xgboost::xgb.cv, xgb_cv_args)
@@ -110,8 +109,7 @@ cvboost = function(x,
 
   xgb_train_args = list(data = dtrain,
                         params = best_param,
-                        nthread = nthread,
-                        nrounds = best_xgb_cvfit$best_ntreelimit)
+                        nrounds = best_xgb_cvfit$niter)
 
   xgb_fit <- do.call(xgboost::xgb.train, xgb_train_args)
 
@@ -120,7 +118,7 @@ cvboost = function(x,
              best_seednumber = best_seednumber,
              best_param = best_param,
              best_loss = best_loss,
-             best_ntreelimit = best_xgb_cvfit$best_ntreelimit)
+             best_nrounds = best_xgb_cvfit$niter)
 
   class(ret) <- "cvboost"
   ret
@@ -149,7 +147,7 @@ predict.cvboost <- function(object,
                             newx=NULL,
                             ...) {
   if (is.null(newx)) {
-    return(object$best_xgb_cvfit$pred)
+    return(as.vector(object$best_xgb_cvfit$cv_predict$pred))
   }
   else{
     dtest <- xgboost::xgb.DMatrix(data=newx)

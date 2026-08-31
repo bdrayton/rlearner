@@ -38,9 +38,13 @@ slasso = function(x, w, y,
   w = input$w
   y = input$y
 
-  standardization = caret::preProcess(x, method=c("center", "scale")) # get the standardization params
-  x_scl = predict(standardization, x)							 # standardize the input
-  x_scl = x_scl[,!is.na(colSums(x_scl)), drop = FALSE]
+  # Standardize x using base R (center and scale)
+  col_means <- colMeans(x)
+  col_sds <- apply(x, 2, sd)
+  col_sds[col_sds == 0] <- 1  # avoid NaN for zero-variance columns; they are excluded next
+  x_scl <- scale(x, center = col_means, scale = col_sds)
+  valid_cols <- !is.na(colSums(x_scl))
+  x_scl <- x_scl[, valid_cols, drop = FALSE]
 
   lambda_choice = match.arg(lambda_choice)
 
@@ -84,8 +88,9 @@ slasso = function(x, w, y,
   ret = list(s_fit = s_fit,
              s_beta = s_beta,
              tau_hat = tau_hat,
-             standardization = standardization)
-
+             col_means = col_means,
+             col_sds = col_sds,
+             valid_cols = valid_cols)
   class(ret) <- "slasso"
   ret
 }
@@ -118,8 +123,8 @@ predict.slasso <- function(object,
                            ...) {
   if (!is.null(newx)) {
     newx = sanitize_x(newx)
-    newx_scl = predict(object$standardization, newx) # standardize the new data using the same standardization as with the training data
-    newx_scl = newx_scl[,!is.na(colSums(newx_scl)), drop = FALSE]
+    newx_scl <- scale(newx, center = object$col_means, scale = object$col_sds)
+    newx_scl <- newx_scl[, object$valid_cols, drop = FALSE]
     newx_scl_pred = cbind(1, newx_scl, 0 * newx_scl)
     tau_hat = 2 * newx_scl_pred %*% object$s_beta
   }

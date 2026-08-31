@@ -30,7 +30,7 @@ cv_klrs = function(x,
   if (!krls_available) {
     stop("KRLS2 needs to be installed for kernel ridge regression.")
   } else{
-    if (!packageVersion("KRLS2")>"1.1.0") {
+    if (packageVersion("KRLS2") < "1.1.1") {
       stop("KRLS2 needs to be of version at least 1.1.1.")
     }
   }
