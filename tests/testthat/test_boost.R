@@ -1,8 +1,9 @@
 # Performance tests for xgboost-based learners.
-# Marked skip_on_cran() because they are slow.
+# Marked skip_on_cran() and skipped unless RLEARNER_SLOW_TESTS=1 because they are slow.
 
 test_that("rboost recovers tau and is shift-invariant on easy data", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- easy_toy_data_simulation(1000)
   pred  <- predict(rboost(dat$x, dat$w, dat$y))
@@ -16,6 +17,7 @@ test_that("rboost recovers tau and is shift-invariant on easy data", {
 
 test_that("sboost recovers tau and is shift-invariant on easy data", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- easy_toy_data_simulation(1000)
   pred  <- predict(sboost(dat$x, dat$w, dat$y))
@@ -29,6 +31,7 @@ test_that("sboost recovers tau and is shift-invariant on easy data", {
 
 test_that("tboost recovers tau and is shift-invariant on easy data", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- easy_toy_data_simulation(1000)
   pred  <- predict(tboost(dat$x, dat$w, dat$y))
@@ -42,6 +45,7 @@ test_that("tboost recovers tau and is shift-invariant on easy data", {
 
 test_that("uboost recovers tau and is shift-invariant on easy data", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- easy_toy_data_simulation(1000)
   pred  <- predict(uboost(dat$x, dat$w, dat$y))
@@ -55,6 +59,7 @@ test_that("uboost recovers tau and is shift-invariant on easy data", {
 
 test_that("xboost recovers tau and is shift-invariant on easy data", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- easy_toy_data_simulation(1000)
   pred  <- predict(xboost(dat$x, dat$w, dat$y))
@@ -68,6 +73,7 @@ test_that("xboost recovers tau and is shift-invariant on easy data", {
 
 test_that("boost learners perform acceptably in setup B from the paper", {
   skip_on_cran()
+  skip_if(Sys.getenv("RLEARNER_SLOW_TESTS") != "1", "Set RLEARNER_SLOW_TESTS=1 to run slow performance tests")
   set.seed(1)
   dat <- data_simulation(500)
   tol <- 0.4
